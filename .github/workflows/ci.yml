@@ -1,0 +1,30 @@
+name: CI - Validação Terraform
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  terraform-validate:
+    name: Terraform Format & Validate
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.8"
+
+      - name: Verificar formatação (terraform fmt -check)
+        run: terraform fmt -check -recursive -diff
+
+      - name: Inicializar módulos sem backend remoto
+        run: terraform init -backend=false
+
+      - name: Validar configuração e módulos (terraform validate)
+        run: terraform validate
